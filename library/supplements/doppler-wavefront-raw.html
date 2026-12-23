@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>都卜勒效應波前模擬</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;margin:0;background:#f6f6f3;color:#222}
+  .wrap{max-width:980px;margin:0 auto;padding:14px}
+  h1{font-size:20px;margin:4px 0 8px}
+  canvas{background:#fff;border:1px solid #ccc;width:100%;height:auto;display:block}
+  .panel{display:flex;flex-wrap:wrap;gap:14px 26px;margin:10px 0;align-items:center}
+  label{font-size:15px}
+  input[type=range]{width:200px;vertical-align:middle}
+  button{font-size:15px;padding:5px 12px;margin-right:6px;cursor:pointer}
+  .read{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .box{background:#fff;border:1px solid #ccc;padding:8px 12px;font-size:15px;min-width:200px}
+  .box b{font-size:20px}
+  .note{font-size:13px;color:#555;margin-top:8px;line-height:1.6}
+  .seg button.on{background:#1f5fa8;color:#fff;border:1px solid #1f5fa8}
+
+  body{color:#173e48;background:#f7faf9}
+  .wrap{max-width:1080px} h1{color:#143f4b;font-size:22px}
+  .panel{gap:8px 16px} .panel label{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  input[type=range]{width:clamp(106px,12vw,162px);accent-color:#136960}
+  button{border:1px solid #729196;border-radius:6px;background:white;color:#173e48;min-height:34px}
+  #play{background:#126c62;border-color:#126c62;color:white}
+  canvas{box-sizing:border-box;border-radius:9px} .read{gap:8px}
+  .box{flex:1 1 auto;min-width:0;border:1px solid #c0d7d2;border-radius:7px}
+  .box b{color:#105c54;font-variant-numeric:tabular-nums}
+  #status{font-size:15px;margin:5px 0;color:#165a54}
+  .note{font-size:15px;line-height:1.45;color:#45615e;margin:4px 0}
+  @media (min-width:900px) and (max-height:799px){
+    .wrap{padding:8px 14px} canvas{width:min(100%,105vh);margin:auto}
+    .panel{margin:5px 0;gap:4px 12px} h1{font-size:19px;margin:0 0 4px}
+    .box{padding:4px 8px} label,.box{font-size:14px}
+  }
+  @media (max-width:699px){.wrap{padding:10px}.panel{gap:8px}.panel label{width:100%;display:block}
+    .box{flex-basis:100%;padding:4px 8px}h1{font-size:18px}input[type=range]{width:29vw}button{margin:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>都卜勒效應：波前與觀察者計數</h1>
+<canvas aria-label="聲源、波前及觀察者的相對位置" id="cv" width="960" height="420"></canvas>
+<p id="status" role="status"></p>
+<div class="panel">
+  <label>聲源頻率：<input id="f0" type="range" min="0.5" max="3" step="0.5" value="1.5"> <span id="f0T">每秒 1.5 個波前</span></label>
+  <label>聲源速度：<input id="vs" type="range" min="0" max="0.6" step="0.1" value="0"> <span id="vsT"></span></label>
+  <label>觀察者速度：<input id="vo" type="range" min="-0.5" max="0.5" step="0.1" value="0"> <span id="voT"></span></label>
+  <span class="seg">觀察者位置：<button id="front" class="on">聲源右側</button><button id="back">聲源左側</button></span>
+</div>
+<div class="panel">
+  <button id="play">暫停</button><button id="reset">重新開始</button>
+  <label><input id="ruler" type="checkbox" checked> 顯示軸線上的波前位置</label>
+</div>
+<div class="panel">
+  <span>波前節拍聲：</span>
+  <label><input id="beatE" type="checkbox"> 聲源發出波前時「咚」（低音，左聲道）</label>
+  <label><input id="beatA" type="checkbox"> 波前到達觀察者時「叮」（高音，右聲道）</label>
+</div>
+<div class="read">
+  <div class="box">聲源每秒發出：<b id="emit">1.5</b> 個波前</div>
+  <div class="box">觀察者每秒接收：<b id="recv">–</b> 個波前</div>
+  <div class="box">觀察者附近相鄰波前間距：<b id="gap">–</b></div>
+</div>
+<p class="note">
+紅色圓圈代表波前。在均勻、無風的空氣中，波前從發出時聲源所在的位置向外傳播，波速固定。聲源向右移動時，比較前方與後方的波前間距。速度以波速為單位，觀察者速度為正時朝向聲源，為負時背離聲源。間距以相同頻率下聲源靜止時的波長為單位。</p>
+<p class="note">左聲道的「咚」代表發出波前，右聲道的「叮」代表接收波前。接收頻率由最近四次到達之間的三段時間換算。畫面會自動縮放，請比較間距的讀值。相遇時暫停，保留相遇前的結果。改變頻率、速度或觀察者位置後重新計數。</p>
+<p class="note">請在學習單分別記下預測、觀察結果與修訂理由。</p>
+</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height,Y=H/2;
+const C=110;            // 波速 px/s
+let F0=1.5;             // 聲源頻率（每秒發出的波前數）
+let LAM=C/F0;           // 靜止波長 px
+let vs=0,vo=0,side=1,running=true,showRuler=true;
+let t,fronts,xs,xo,xs0,xo0,crossLog,contact,met,emitted,arrived;
+function report(){
+  const state=met?'聲源與觀察者已相遇，模擬暫停。':running?'':'已暫停。';
+  const count=arrived<4?'已收到 '+arrived+' 個波前，收到第 4 個後顯示接收頻率。':'接收頻率依最近 4 次到達的時間換算。';
+  const msg=state+count;
+  if($('status').textContent!==msg)$('status').textContent=msg;
+  const label=met?'再播放一次':running?'暫停':'繼續';
+  if($('play').textContent!==label)$('play').textContent=label;
+}
+function reset(){
+  t=0;fronts=[];crossLog=[];emitted=arrived=0;met=false;flashE=flashA=-9;
+  if(side>0){xs0=vs>0?W*.05:W*.3;xo0=vo<0?W*.55:W*.78;}
+  else {xo0=vo<0?W*.6:W*.12;xs0=vs>0?xo0+W*.12:(vo<0?W*.85:W*.62);}
+  // Keep enough time to emit four fronts before contact, even at the lowest frequency.
+  const closing=(side*vs+vo)*C;
+  if(closing>0 && Math.abs(xs0-xo0)<closing*(3/F0+.25))xs0=xo0-side*closing*(3/F0+.25);
+  contact=closing>0?Math.abs(xs0-xo0)/closing:Infinity;
+  xs=xs0;xo=xo0;
+  $('recv').textContent=$('gap').textContent='–';$('emit').textContent=F0.toFixed(1);
+  $('vsT').textContent=fmt(vs);$('voT').textContent=fmt(vo);
+  report();draw();
+}
+function fmt(v){return v===0?'0（靜止）':(v>0?'+':'')+v.toFixed(1)+' 倍波速';}
+const $=id=>document.getElementById(id);
+$('vs').oninput=e=>{vs=+e.target.value;$('vsT').textContent=fmt(vs);reset();};
+$('vo').oninput=e=>{vo=+e.target.value;$('voT').textContent=fmt(vo);reset();};
+$('front').onclick=()=>{side=1;$('front').classList.add('on');$('back').classList.remove('on');reset();};
+$('back').onclick=()=>{side=-1;$('back').classList.add('on');$('front').classList.remove('on');reset();};
+$('play').onclick=()=>{if(met)reset();running=!running;report();};
+$('reset').onclick=reset;
+$('ruler').onchange=e=>{showRuler=e.target.checked;draw();};
+let actx=null,beatE=false,beatA=false,flashE=-9,flashA=-9;
+function ensureAudio(){
+  if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();}
+  if(actx.state==='suspended')actx.resume();
+}
+function out(g,pan){
+  if(actx.createStereoPanner){const p=actx.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(actx.destination);}else g.connect(actx.destination);
+}
+// 聲源發出波前：低沉的「咚」（像敲木魚），左聲道
+function dong(){
+  if(!actx||!running)return;
+  const now=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(200,now);o.frequency.exponentialRampToValueAtTime(90,now+0.12);
+  g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.6,now+0.004);g.gain.exponentialRampToValueAtTime(0.0001,now+0.18);
+  o.connect(g);out(g,-0.8);o.start(now);o.stop(now+0.2);
+}
+// 波前到達觀察者：清脆的「叮」（像鈴聲），右聲道
+function ding(){
+  if(!actx||!running)return;
+  const now=actx.currentTime,g=actx.createGain();
+  g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.3,now+0.003);g.gain.exponentialRampToValueAtTime(0.0001,now+0.35);
+  [[1568,1],[3136,0.35],[4704,0.15]].forEach(([f,a])=>{const o=actx.createOscillator(),ga=actx.createGain();o.type='sine';o.frequency.value=f;ga.gain.value=a;o.connect(ga);ga.connect(g);o.start(now);o.stop(now+0.37);});
+  out(g,0.8);
+}
+$('beatE').onchange=e=>{beatE=e.target.checked;if(beatE)ensureAudio();};
+$('beatA').onchange=e=>{beatA=e.target.checked;if(beatA)ensureAudio();};
+$('f0').oninput=e=>{F0=+e.target.value;LAM=C/F0;$('f0T').textContent='每秒 '+F0.toFixed(1)+' 個波前';reset();};
+function step(dt){
+  t=Math.min(t+dt,contact);
+  xs=xs0+vs*C*t;xo=xo0-side*vo*C*t;
+  // Each front starts at the exact position at its emission time, independent of the frame rate.
+  while(emitted/F0<=t && emitted/F0<contact){
+    const te=emitted++/F0;
+    const x=xs0+vs*C*te;
+    const distance=side*(xo0-side*vo*C*te-x);
+    fronts.push({x,te,arrival:te+distance/(C*(1+vo)),received:false});
+    flashE=te;if(beatE)dong();
+  }
+  for(const f of fronts){
+    if(!f.received && f.arrival<=t+1e-9){
+      f.received=true;arrived++;crossLog.push(f.arrival);flashA=f.arrival;if(beatA)ding();
+      if(crossLog.length>4)crossLog.shift();
+      if(crossLog.length===4){
+        const rate=3/(crossLog[3]-crossLog[0]);
+        $('recv').textContent=(rate+1e-10).toFixed(rate<1?2:1);
+      }
+    }
+  }
+  // Retire only circles beyond the entire visible field and the observer.
+  const {left,right,scale}=viewport();
+  fronts=fronts.filter(f=>!f.received || (t-f.te)*C<=Math.hypot(Math.max(Math.abs(left-f.x),Math.abs(right-f.x)),Y/scale)+2*LAM);
+  if(t>=contact){met=true;running=false;}
+  report();
+}
+function viewport(){
+  const left=Math.min(0,Math.min(xs,xo)-46),right=Math.max(W,Math.max(xs,xo)+52);
+  const scale=Math.min(1,(W-98)/Math.max(1,Math.abs(xs-xo)));
+  const origin=scale<1?Math.min(xs,xo)-46/scale:(left<0?left:right-W);
+  return {left:origin,right:origin+W/scale,scale};
+}
+function axisCrossings(){
+  return fronts.map(f=>f.x+side*C*(t-f.te)).sort((a,b)=>a-b);
+}
+function draw(){
+  const {left,scale}=viewport(),X=x=>(x-left)*scale;
+  ctx.clearRect(0,0,W,H);
+  const label=(s,x,y)=>{
+    ctx.save();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.strokeText(s,x,y);ctx.fillText(s,x,y);ctx.restore();
+  };
+  ctx.strokeStyle='#bbb';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(0,Y);ctx.lineTo(W,Y);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#c0392b';ctx.lineWidth=1.6;
+  for(const f of fronts){const R=C*(t-f.te);if(R<=0)continue;ctx.beginPath();ctx.arc(X(f.x),Y,R*scale,0,2*Math.PI);ctx.stroke();}
+  const pts=axisCrossings();
+  if(showRuler){ctx.fillStyle='#c0392b';for(const value of pts){const x=X(value);if(x>0&&x<W){ctx.fillRect(x-1.5,Y-9,3,18);}}}
+  // 間距
+  let nearest=Infinity,gap=null;
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],d=Math.abs((a+b)/2-xo);
+    if(d<nearest && d<=1.5*LAM){nearest=d;gap=(b-a)/LAM;}
+  }
+  $('gap').textContent=gap===null?'–':gap.toFixed(2)+' 個靜止波長';
+  const source=X(xs),observer=X(xo);
+  // 聲源
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(source,Y,7,0,2*Math.PI);ctx.fill();
+  ctx.font='15px sans-serif';label('聲源',source-16,Y+28);
+  if(vs>0&&Math.abs(observer-source)>64){ctx.strokeStyle='#1f5fa8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(source+10,Y-18);ctx.lineTo(source+40,Y-18);ctx.stroke();ctx.beginPath();ctx.moveTo(source+40,Y-18);ctx.lineTo(source+32,Y-24);ctx.lineTo(source+32,Y-12);ctx.closePath();ctx.fillStyle='#1f5fa8';ctx.fill();}
+  // 觀察者
+  if(t-flashE<0.15){ctx.strokeStyle='#c0392b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(source,Y,14,0,2*Math.PI);ctx.stroke();}
+  if(t-flashA<0.15){ctx.fillStyle='rgba(31,95,168,0.25)';ctx.beginPath();ctx.arc(observer,Y-15,20,0,2*Math.PI);ctx.fill();}
+  ctx.fillStyle='#1f5fa8';ctx.beginPath();ctx.moveTo(observer,Y-6);ctx.lineTo(observer-9,Y-24);ctx.lineTo(observer+9,Y-24);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#1f5fa8';label('觀察者',observer-24,Y-32);
+  ctx.fillStyle='#555';ctx.font='13px sans-serif';label('t = '+t.toFixed(1)+' s',10,20);
+  if(scale<1)label('自動縮放 × '+scale.toFixed(2),W-150,20);
+}
+let last=null;
+function loop(ts){if(last===null)last=ts;let dt=Math.min(0.05,(ts-last)/1000);last=ts;if(running){step(dt);draw();}requestAnimationFrame(loop);}
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

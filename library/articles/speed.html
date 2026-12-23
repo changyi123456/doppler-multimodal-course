@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>測速雷達 為什麼量測方向會影響讀值</title>
+<link rel="stylesheet" href="reading.css?v=20261223-licensed">
+<script defer src="../../media/公版UI/lucide.min.js"></script>
+<script defer src="../../media/公版UI/embed.js?v=20261223-1"></script>
+<script defer src="reading.js?v=20261223-licensed"></script>
+<link rel="stylesheet" href="lab.css?v=20261223-licensed">
+<script defer src="lab.js?v=20261223-licensed"></script>
+</head>
+<body class="reading">
+<main class="reader">
+  <nav class="reader-bar"><a href="index.html"><i data-lucide="library-big" aria-hidden="true"></i> 延伸文本</a>
+    <div class="turn"><a rel="prev" href="index.html" aria-label="延伸文本"><i data-lucide="chevron-left" aria-hidden="true"></i><span>延伸文本</span></a><span class="count">01 / 04</span><a rel="next" href="flow.html" aria-label="彩色都卜勒超音波 紅色與藍色在說什麼"><span>彩色都卜勒超音波 紅色與藍色在說什麼</span><i data-lucide="chevron-right" aria-hidden="true"></i></a></div></nav><article><header class="heading"><div class="unit">都卜勒效應</div><h1>測速雷達 為什麼量測方向會影響讀值</h1></header><div class="layout"><p class="lead">有些固定式測速雷達利用都卜勒效應測量車速。雷達向行駛中的汽車發出電磁波，再比較回波與發射波的頻率。車輛沿著車輛與雷達的連線駛近雷達時，回波頻率高於發射頻率，遠離時則較低。儀器利用這個頻率差推算車輛沿連線方向的運動情形。</p><figure data-lab="speed">
+        <div class="lab-tools" hidden>
+          <div role="group" aria-label="圖解方式">
+            <button type="button" class="mode" aria-controls="scene" aria-pressed="true"><i data-lucide="camera" aria-hidden="true"></i>實拍</button>
+            <button type="button" class="mode" aria-controls="picture" aria-pressed="false"><i data-lucide="image"></i>原圖</button>
+            <button type="button" class="mode" aria-controls="model" aria-pressed="false"><i data-lucide="activity"></i>模擬</button>
+          </div>
+          <button type="button" class="reset"><i data-lucide="rotate-ccw"></i>重設</button>
+          <button type="button" class="enlarge" aria-label="放大模擬" title="放大模擬"><i data-lucide="maximize-2"></i></button>
+        </div>
+        <div id="scene">
+        <div class="photo-picks" role="group" aria-label="選擇影像">
+        <button type="button" aria-pressed="true" aria-controls="photo601"><b aria-hidden="true">01</b>路旁的測速看板</button>
+        <button type="button" aria-pressed="false" aria-controls="photo602"><b aria-hidden="true">02</b>兩次讀值</button>
+        </div>
+        <figure class="photo-unit" id="photo601"><button class="photo-focus" type="button" aria-label="放大路旁的測速看板" aria-haspopup="dialog"><img width="1000" height="800" data-shape="normal" src="photos/speed-road.jpg" alt="路邊的看板上方標示速限 25，下方亮起數字 27。"><span><i data-lucide="zoom-in" aria-hidden="true"></i>放大</span></button><figcaption><strong>路旁的測速看板</strong>路旁看板上有兩個數字。上方的 25 是這段路的速限，下方的 27 是雷達測得的車速，單位都是英里／時。如果車子沿直線等速行駛，愈來愈靠近路旁的看板，車子前進的方向和雷達波束的夾角會怎麼變？<div class="creditline"><span class="kind">實拍照片</span><a href="https://commons.wikimedia.org/wiki/File:Radar_speed_sign.jpg" target="_blank" rel="noopener noreferrer" title="Radar speed sign.jpg">Richard Drdul ↗</a><a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener noreferrer" title="原檔，未改作">CC BY-SA 2.0</a></div></figcaption></figure>
+        <figure class="photo-unit" id="photo602" hidden><button class="photo-focus" type="button" aria-label="放大兩次讀值" aria-haspopup="dialog"><img width="1280" height="960" data-shape="normal" src="photos/speed-sign.jpg" alt="同一座測速看板，速限都是 35，左圖顯示 34，右圖顯示 42。"><span><i data-lucide="zoom-in" aria-hidden="true"></i>放大</span></button><figcaption><strong>兩次讀值</strong>左圖顯示 34，右圖顯示 42。看板把測得的速率換成數字，也用顏色提醒駕駛。只看這兩張照片，能判斷當時雷達波束和車輛行進方向的夾角嗎？<div class="creditline"><span class="kind">實拍照片</span><a href="https://commons.wikimedia.org/wiki/File:RadarSpeedSign.jpg" target="_blank" rel="noopener noreferrer" title="RadarSpeedSign.jpg">2ndAmendment ↗</a><a href="https://commons.wikimedia.org/wiki/File:RadarSpeedSign.jpg#Licensing" target="_blank" rel="noopener noreferrer" title="Wikimedia Commons 提供的等比例縮圖，未另改作">公有領域</a></div></figcaption></figure>
+        </div>
+        <div id="model" hidden>
+          <div class="lab-scene">
+            <canvas role="img" width="960" height="504"></canvas>
+            <div class="readouts" aria-live="polite" aria-atomic="true"></div>
+          </div>
+          <div class="lab-controls"></div>
+          <div class="experiment"></div>
+          <small class="assume"></small>
+        </div>
+        <div id="picture" hidden><button class="expand" type="button" aria-label="放大原圖"><img width="2000" height="1100" src="../../media/source/F15.png" alt="固定式都卜勒雷達示意圖。紅箭頭表示車輛速度沿車輛與雷達連線的分量。藍、橙箭頭區分發射波與回波。圖中的距離和波長未按實際比例繪製。"><span><i data-lucide="zoom-in" aria-hidden="true"></i> 放大</span></button><figcaption>固定式都卜勒雷達示意圖。紅箭頭表示車輛速度沿車輛與雷達連線的分量。藍、橙箭頭區分發射波與回波。圖中的距離和波長未按實際比例繪製。</figcaption></div></figure><div class="prose"><p class="">分析回波的頻移，須考慮電磁波往返的兩段路徑。電磁波先從雷達傳至移動中的車輛，再經車輛散射，傳回雷達。車輛的運動會影響這兩段傳播所觀測到的頻率，因此只考慮移動警笛到路旁聽者的單程傳播，無法完整說明回波的頻移。車輛的運動也不會使光速增加。</p><p class="">對固定式雷達而言，車輛速度沿雷達與車輛連線方向的分量稱為徑向速度。若只用一部雷達且未作角度修正，頻移主要反映徑向速度。車輛速率相同時，斜向量測所得的徑向速度量值可能較小。當車速遠小於光速且運動方向與波束垂直時，頻移近似為零，車輛仍可在行駛中。實際設備還可能辨識方向、修正角度或搭配其他感測方式，本圖只說明其中一種原理。</p><p class="">因此，看到讀值改變時，可以先問：車輛真的改變速率了，還是測量方向改變了？要比較兩次測量，至少還需知道設備是否固定、目標方向及角度處理方式。圖中箭頭呈現的是速度分量的概念，不是某輛車的實測或執法判定。</p></div></div><details><summary><i data-lucide="book-marked" aria-hidden="true"></i> 原文出處</summary><p class="">NHTSA。Speed-Measuring Device Operator Training，R.A.D.A.R.（2018），都卜勒原理與Stationary Cosine Effect。</p><ol><li><a target="_blank" rel="noopener noreferrer" href="https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/radar_instructor_manual-smd-2018.pdf">www.nhtsa.gov <i data-lucide="external-link" aria-hidden="true"></i></a></li></ol></details></article></main><dialog aria-label="測速雷達 為什麼量測方向會影響讀值">
+  <div class="tools"><strong>測速雷達 為什麼量測方向會影響讀值</strong>
+    <button type="button" class="size" aria-label="放大" aria-pressed="false"><i data-lucide="zoom-in" aria-hidden="true"></i><i data-lucide="zoom-out" aria-hidden="true"></i></button>
+    <button type="button" class="close" aria-label="關閉"><i data-lucide="x" aria-hidden="true"></i></button>
+  </div>
+  <div class="viewport" tabindex="0"><img width="2000" height="1100" src="../../media/source/F15.png" alt="固定式都卜勒雷達示意圖。紅箭頭表示車輛速度沿車輛與雷達連線的分量。藍、橙箭頭區分發射波與回波。圖中的距離和波長未按實際比例繪製。"></div>
+</dialog>
+<dialog class="wide-lab" aria-label="放大模擬"><div class="tools"><strong>測速雷達 為什麼量測方向會影響讀值</strong><button class="exit-lab" type="button" aria-label="關閉放大模擬"><i data-lucide="x"></i></button></div></dialog>
+</body>
+</html>

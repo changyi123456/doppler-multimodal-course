@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>氣象雷達 為什麼不同顏色不一定代表不同風速</title>
+<link rel="stylesheet" href="reading.css?v=20261223-licensed">
+<script defer src="../../media/公版UI/lucide.min.js"></script>
+<script defer src="../../media/公版UI/embed.js?v=20261223-1"></script>
+<script defer src="reading.js?v=20261223-licensed"></script>
+<link rel="stylesheet" href="lab.css?v=20261223-licensed">
+<script defer src="lab.js?v=20261223-licensed"></script>
+</head>
+<body class="reading">
+<main class="reader">
+  <nav class="reader-bar"><a href="index.html"><i data-lucide="library-big" aria-hidden="true"></i> 延伸文本</a>
+    <div class="turn"><a rel="prev" href="flow.html" aria-label="彩色都卜勒超音波 紅色與藍色在說什麼"><i data-lucide="chevron-left" aria-hidden="true"></i><span>彩色都卜勒超音波 紅色與藍色在說什麼</span></a><span class="count">03 / 04</span><a rel="next" href="planet.html" aria-label="尋找系外行星 為什麼要反覆測量恆星的譜線"><span>尋找系外行星 為什麼要反覆測量恆星的譜線</span><i data-lucide="chevron-right" aria-hidden="true"></i></a></div></nav><article><header class="heading"><div class="unit">都卜勒效應</div><h1>氣象雷達 為什麼不同顏色不一定代表不同風速</h1></header><div class="layout"><p class="lead">看氣象雷達時，先要知道畫面顯示哪一種量。常見的回波強度圖，用回波訊號強弱協助判讀降水；都卜勒速度圖則用頻率或相位隨時間的變化，估計降水粒子沿波束方向接近或遠離雷達的速度。兩種圖的顏色意義不同，不能直接把速度圖的紅色當作雨下得較大。</p><figure data-lab="weather">
+        <div class="lab-tools" hidden>
+          <div role="group" aria-label="圖解方式">
+            <button type="button" class="mode" aria-controls="scene" aria-pressed="true"><i data-lucide="camera" aria-hidden="true"></i>實拍</button>
+            <button type="button" class="mode" aria-controls="picture" aria-pressed="false"><i data-lucide="image"></i>原圖</button>
+            <button type="button" class="mode" aria-controls="model" aria-pressed="false"><i data-lucide="activity"></i>模擬</button>
+          </div>
+          <button type="button" class="reset"><i data-lucide="rotate-ccw"></i>重設</button>
+          <button type="button" class="enlarge" aria-label="放大模擬" title="放大模擬"><i data-lucide="maximize-2"></i></button>
+        </div>
+        <div id="scene">
+        <div class="photo-picks" role="group" aria-label="選擇影像">
+        <button type="button" aria-pressed="true" aria-controls="photo302"><b aria-hidden="true">01</b>雷達站</button>
+        <button type="button" aria-pressed="false" aria-controls="photo209"><b aria-hidden="true">02</b>雷達速度圖</button>
+        </div>
+        <figure class="photo-unit" id="photo302"><button class="photo-focus" type="button" aria-label="放大雷達站" aria-haspopup="dialog"><img width="1280" height="841" data-shape="normal" src="photos/weather-1.jpg" alt="烏雲下，白色球形天線罩架在藍色建築上。"><span><i data-lucide="zoom-in" aria-hidden="true"></i>放大</span></button><figcaption><strong>雷達站</strong>美國奧克拉荷馬州諾曼市的都卜勒氣象雷達。白色球罩保護著裡面的天線。天線轉向不同方位，量到的是降水粒子沿各自波束方向的速度分量。<div class="creditline"><span class="kind">實拍照片</span><a href="https://commons.wikimedia.org/wiki/File:Norman_Doppler_Radar_-_NOAA.jpg" target="_blank" rel="noopener noreferrer" title="Norman Doppler Radar - NOAA.jpg">NOAA / OAR / ERL / NSSL ↗</a><a href="https://commons.wikimedia.org/wiki/File:Norman_Doppler_Radar_-_NOAA.jpg#Licensing" target="_blank" rel="noopener noreferrer" title="Wikimedia Commons 提供的等比例縮圖，未另改作">美國公有領域</a></div></figcaption></figure>
+        <figure class="photo-unit" id="photo209" hidden><button class="photo-focus" type="button" aria-label="放大雷達速度圖" aria-haspopup="dialog"><img width="522" height="342" data-shape="normal" src="photos/weather-2.jpg" alt="氣象雷達速度圖上，紅色和綠色區域在標記處相鄰。"><span><i data-lucide="zoom-in" aria-hidden="true"></i>放大</span></button><figcaption><strong>雷達速度圖</strong>留意圖中紅、綠色緊鄰的區域。相距很近的兩群粒子，沿雷達視線方向的運動可能相反。這是雷達回波換算出的速度圖，顏色要依這張圖的色階判讀。<div class="creditline"><span class="kind">雷達觀測</span><a href="https://commons.wikimedia.org/wiki/File:Tornado-vortex-signature.jpg" target="_blank" rel="noopener noreferrer" title="Tornado-vortex-signature.jpg">NOAA / National Severe Storms Laboratory ↗</a><a href="https://commons.wikimedia.org/wiki/File:Tornado-vortex-signature.jpg#Licensing" target="_blank" rel="noopener noreferrer" title="原檔，未改作">美國公有領域</a></div></figcaption></figure>
+        </div>
+        <div id="model" hidden>
+          <div class="lab-scene">
+            <canvas role="img" width="960" height="504"></canvas>
+            <div class="readouts" aria-live="polite" aria-atomic="true"></div>
+          </div>
+          <div class="lab-controls"></div>
+          <div class="experiment"></div>
+          <small class="assume"></small>
+        </div>
+        <div id="picture" hidden><button class="expand" type="button" aria-label="放大原圖"><img width="2000" height="1100" src="../../media/source/F17.png" alt="俯視圖中，三處粒子都向東移動，徑向速度卻不同。箭頭表示運動方向，顏色依本圖圖例。未計入落速、波束仰角或實測資料。"><span><i data-lucide="zoom-in" aria-hidden="true"></i> 放大</span></button><figcaption>俯視圖中，三處粒子都向東移動，徑向速度卻不同。箭頭表示運動方向，顏色依本圖圖例。未計入落速、波束仰角或實測資料。</figcaption></div></figure><div class="prose"><p class="">固定的雷達向降水粒子發出電磁波，並接收粒子散射回來的電磁波。粒子朝雷達移動時，回波頻率高於發射頻率，遠離時則較低。單一波束主要測得粒子的徑向速度，無法測出完整的速度向量。若粒子的運動方向與波束垂直，即使速率很大，徑向速度仍為零。</p><p class="">想像三處粒子都以相同速率向東移動。在雷達西側，它們向雷達接近；在東側，則遠離雷達；在正北方，向東的運動與波束垂直。速度圖上因此可同時出現粒子接近雷達、遠離雷達及徑向速度近於零的區域，而不必假設三處真正的移動速率不同。判讀時還必須按照當張圖的色階，而不是記住一組固定顏色。</p><p class="">氣象人員會綜合不同方位、高度、時刻與其他觀測分析風場，並考慮降水粒子的落速等因素。遠處雷達波束常掃到較高空，資料也不一定代表地面的風。徑向速度圖提供了關鍵線索，但單一畫面不是完整二維風場，更不能由一個顏色直接判定某地的風向與風速。</p></div></div><details><summary><i data-lucide="book-marked" aria-hidden="true"></i> 原文出處</summary><p class="">NOAA JetStream。Radar Images: Velocity；Doppler Radar。</p><ol><li><a target="_blank" rel="noopener noreferrer" href="https://www.noaa.gov/jetstream/velocity">www.noaa.gov <i data-lucide="external-link" aria-hidden="true"></i></a></li><li><a target="_blank" rel="noopener noreferrer" href="https://www.noaa.gov/jetstream/doppler">www.noaa.gov <i data-lucide="external-link" aria-hidden="true"></i></a></li></ol></details></article></main><dialog aria-label="氣象雷達 為什麼不同顏色不一定代表不同風速">
+  <div class="tools"><strong>氣象雷達 為什麼不同顏色不一定代表不同風速</strong>
+    <button type="button" class="size" aria-label="放大" aria-pressed="false"><i data-lucide="zoom-in" aria-hidden="true"></i><i data-lucide="zoom-out" aria-hidden="true"></i></button>
+    <button type="button" class="close" aria-label="關閉"><i data-lucide="x" aria-hidden="true"></i></button>
+  </div>
+  <div class="viewport" tabindex="0"><img width="2000" height="1100" src="../../media/source/F17.png" alt="俯視圖中，三處粒子都向東移動，徑向速度卻不同。箭頭表示運動方向，顏色依本圖圖例。未計入落速、波束仰角或實測資料。"></div>
+</dialog>
+<dialog class="wide-lab" aria-label="放大模擬"><div class="tools"><strong>氣象雷達 為什麼不同顏色不一定代表不同風速</strong><button class="exit-lab" type="button" aria-label="關閉放大模擬"><i data-lucide="x"></i></button></div></dialog>
+</body>
+</html>
